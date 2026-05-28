@@ -89,10 +89,6 @@ bash init.sh
 Notes:
 - Uses Bitnami WordPress chart `25.0.5`
 - Deployed to namespace `wordpress`
-- Ingress is enabled and expects:
-  - Ingress class `nginx`
-  - A working cert-manager `ClusterIssuer` named `letsencrypt-prod`
-  - DNS/external-dns setup for the configured hostname
 - Persistence is disabled for both WordPress and MariaDB in `values.yaml`
 
 ## Outputs
