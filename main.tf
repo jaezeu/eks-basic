@@ -4,28 +4,26 @@ locals {
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "~> 20.0"
+  version = "~> 21.20.0"
 
-  bootstrap_self_managed_addons = true
+  name               = "${local.name_prefix}-eks-cluster"
+  kubernetes_version = "1.35"
 
-  cluster_name    = "${local.name_prefix}-eks-cluster"
-  cluster_version = "1.33"
-
-  cluster_addons = {
+  addons = {
     coredns                = {}
-    eks-pod-identity-agent = {}
-    kube-proxy             = {}
-    vpc-cni                = {}
+    eks-pod-identity-agent = { before_compute = true }
+    kube-proxy             = { before_compute = true }
+    vpc-cni                = { before_compute = true }
   }
 
-  cluster_endpoint_public_access           = true
+  endpoint_public_access                   = true
   enable_cluster_creator_admin_permissions = true
 
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnets
 
   eks_managed_node_groups = {
-    learner_ng = {
+    "${local.name_prefix}_learner_ng" = {
       ami_type       = "AL2023_x86_64_STANDARD"
       instance_types = ["t3.micro"]
       min_size       = 3
@@ -37,9 +35,9 @@ module "eks" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "~> 5.8.1"
+  version = "~> 6.6.0"
 
-  name                    = "${local.name_prefix}_eks_vpc"
+  name                    = "${local.name_prefix}-eks-vpc"
   cidr                    = "172.31.0.0/16"
   azs                     = data.aws_availability_zones.available.names
   public_subnets          = ["172.31.101.0/24", "172.31.102.0/24"]
