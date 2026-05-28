@@ -8,13 +8,13 @@ Resource names are automatically prefixed using your current AWS identity (deriv
 
 - VPC (CIDR `172.31.0.0/16`) with public and private subnets
 - Single NAT gateway
-- EKS cluster (`1.33`) with public endpoint enabled
+- EKS cluster (`1.35`) with public endpoint enabled
 - One managed node group (`t3.micro`, desired size `3`)
 - Core EKS addons (`coredns`, `kube-proxy`, `vpc-cni`, `eks-pod-identity-agent`)
 
 ## Prerequisites
 
-- Terraform `>= 1.5` (recommended)
+- Terraform `>= 1.15.0` (recommended)
 - AWS account and IAM permissions to create EKS, EC2, IAM, and VPC resources
 - AWS credentials configured locally (for example via AWS CLI profile/env vars)
 - `kubectl` and `helm` (for sample app deployment)
@@ -33,33 +33,21 @@ terraform {
 }
 ```
 
-2. Set the AWS region variable (default is `ap-southeast-1`) in `variable.tf`:
+2. If you want to deploy to a different AWS region, update `region` in `provider.tf`.
 
-```hcl
-variable "region" {
-  description = "The AWS region to create resources in."
-  type        = string
-  default     = "ap-southeast-1"
-}
-```
-
-Recommended: set your own value in `terraform.tfvars`:
-
-```hcl
-region = "ap-southeast-1"
-```
+The default region is `ap-southeast-1` in `provider.tf`.
 
 ## Deploy
 
 ```bash
 terraform init
-terraform plan -var="region=ap-southeast-1"
-terraform apply -var="region=ap-southeast-1"
+terraform plan
+terraform apply
 ```
 
 ## Connect to the cluster
 
-After apply, configure kubeconfig using the same region value you used for Terraform:
+After apply, configure kubeconfig using the same region that is set in `provider.tf` (default `ap-southeast-1`):
 
 ```bash
 aws eks update-kubeconfig \
@@ -121,7 +109,7 @@ terraform output
 ## Destroy
 
 ```bash
-terraform destroy -var="region=ap-southeast-1"
+terraform destroy
 ```
 
 If you deployed sample apps, uninstall them first to speed up cleanup:
